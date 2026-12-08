@@ -182,6 +182,32 @@ pool and has no access to your tablet's files.
 files and git from the couch → **B**. Needing the actual Anthropic Claude
 (with your subscription) → **C**.
 
+## "Which model is actually answering?"
+
+Two layers to this in a FreeLLMAPI setup:
+
+**The label you picked** — inside Claude Code, `/model` shows and changes
+your selection (`opus`, `sonnet`, `fable`, `haiku` are *family labels*).
+`/status` shows it too.
+
+**The model that actually answers** — those names are routing aliases, not
+guarantees. With default settings a free model from your pool (Gemini, Qwen,
+GLM, DeepSeek…) writes the answer, and the actual model can differ per
+request. Where to see the truth:
+
+- **Dashboard → Analytics → "Recent calls"** — every request logged with the
+  real provider and model. This is the definitive answer.
+- Programmatically: the Anthropic response's `model` field and the
+  `X-Routed-Via: <provider>/<model-id>` header (or `message_start.message.model`
+  on streams) report the actual upstream model.
+- **Keys → Anthropic tab** — the family→model mapping itself; `auto` means the
+  router picks whatever healthy free model is available.
+
+Want a *real* Claude (actual Opus/Sonnet/Fable from Anthropic)? Add a provider
+that serves one (your own Anthropic API key) and pin the family to it on
+**Keys → Anthropic**. Until then, enjoy the free pool — but don't believe the
+name on the box.
+
 ## Troubleshooting
 
 | Symptom | Fix |
