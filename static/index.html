@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mangahan &middot; Pixel Office</title>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#2a2a40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mangahan">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- Top bar -->
+  <header class="office-header">
+    <div class="header-left">
+      <div class="logo">M<span class="dot">&middot;</span>angahan</div>
+      <span class="divider">|</span>
+      <span class="place" id="place-label">Pixel Office</span>
+    </div>
+    <div class="header-right">
+      <span class="pill status-pill" id="orch-pill">Orchestrator: online</span>
+      <span class="pill providers-pill" id="prov-pill">0 agents</span>
+    </div>
+  </header>
+
+  <!-- The pixel office (scrollable) -->
+  <div class="office" id="office">
+    <!-- Local office -->
+    <section class="building local" id="local-building">
+      <div class="roof"></div>
+      <div class="sign">Local Office</div>
+      <div class="chimney"></div>
+      <div class="window"></div>
+      <div class="door"></div>
+
+      <!-- Your desk -->
+      <div class="desk-stage local-desk desk-clickable" data-agent="you">
+        <img class="char-sprite" src="/static/pixel-you.png" alt="You">
+        <div class="desk"></div>
+        <div class="label">You</div>
+        <div class="status-dot idle" id="dot-you"></div>
+      </div>
+    </section>
+
+    <!-- Cloud office -->
+    <section class="building cloud" id="cloud-building">
+      <div class="cloud-sign">Cloud Office</div>
+
+      <div class="server-floor">
+        <div class="rack"></div><div class="rack"></div><div class="rack"></div>
+        <div class="rack"></div><div class="rack"></div>
+      </div>
+
+      <div class="agent-floor" id="cloud-floor-1">
+        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-alpha" data-desk="1">
+          <img class="char-sprite" src="/static/pixel-alpha.png" alt="Agent Alpha">
+          <div class="desk"></div>
+          <div class="label">Agent Alpha</div>
+          <div class="sub">Research</div>
+          <div class="status-dot idle" id="dot-agent-alpha"></div>
+        </div>
+        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-beta" data-desk="2">
+          <img class="char-sprite" src="/static/pixel-beta.png" alt="Agent Beta">
+          <div class="desk"></div>
+          <div class="label">Agent Beta</div>
+          <div class="sub">Writing</div>
+          <div class="status-dot idle" id="dot-agent-beta"></div>
+        </div>
+      </div>
+
+      <div class="agent-floor" id="cloud-floor-2">
+        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-gamma" data-desk="3">
+          <img class="char-sprite" src="/static/pixel-gamma.png" alt="Agent Gamma">
+          <div class="desk"></div>
+          <div class="label">Agent Gamma</div>
+          <div class="sub">Code</div>
+          <div class="status-dot idle" id="dot-agent-gamma"></div>
+        </div>
+        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-delta" data-desk="4">
+          <img class="char-sprite" src="/static/pixel-delta.png" alt="Agent Delta">
+          <div class="desk"></div>
+          <div class="label">Agent Delta</div>
+          <div class="sub">Data</div>
+          <div class="status-dot idle" id="dot-agent-delta"></div>
+        </div>
+      </div>
+
+      <div class="specs">2 vCPU &middot; 4 GB &middot; 100 GB</div>
+    </section>
+  </div>
+
+  <!-- Agent chat panel (slides up from bottom on tablet) -->
+  <div class="chat-panel" id="chat-panel">
+    <div class="panel-handle">&#9656; Drag up / tap to close</div>
+    <div class="panel-header">
+      <span class="panel-title" id="panel-agent-name">Agent</span>
+      <span class="panel-sub" id="panel-agent-role"></span>
+      <button class="close-btn" id="close-chat">&times;</button>
+    </div>
+    <div class="panel-body">
+      <div class="desk-info">
+        <span class="chip desk-loc" id="panel-loc">local</span>
+        <span class="chip desk-state" id="panel-state">idle</span>
+        <span class="chip desk-provider" id="panel-provider">none</span>
+      </div>
+      <div class="messages" id="panel-messages">
+        <div class="msg empty">Tap a pixel agent desk to start chatting.</div>
+      </div>
+      <form class="composer" id="panel-composer" novalidate>
+        <textarea id="panel-input" rows="1" placeholder="Message this agent&hellip;" disabled></textarea>
+        <button type="button" id="panel-send" disabled>Send</button>
+      </form>
+      <div class="provider-pick" id="panel-provider-pick">
+        <strong>Assign provider &amp; model:</strong>
+        <div class="prov-list" id="prov-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orchestrator panel -->
+  <div class="orch-panel" id="orch-panel">
+    <div class="panel-header">
+      <span class="panel-title">Orchestrator log</span>
+      <button class="close-btn" id="close-orch">&times;</button>
+    </div>
+    <div class="panel-body">
+      <div class="orch-routes" id="orch-routes">No routes yet.</div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
