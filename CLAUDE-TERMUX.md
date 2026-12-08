@@ -104,6 +104,29 @@ Now in any Claude Code session: `/build-app`, `/build-game` (make things),
 auto-triggers them from the descriptions. Already cloned before? `cd
 Mangahan && git pull` to get the new skills, then re-copy.
 
+Can't find the skills? They live in the dot-folder `.claude/skills/` — hidden
+from a casual `ls` and easy to miss on the GitHub page. Check with
+`ls .claude/skills/` (6 folders expected) and re-copy if your clone was old:
+
+```bash
+cd Mangahan && git pull && ls .claude/skills/
+mkdir -p ~/.claude/skills && cp -r .claude/skills/* ~/.claude/skills/
+```
+
+## Updating Claude Code
+
+- **Installed via the installer (Path A):** the launcher checks daily by
+  itself; force it with `claude --update-now`, confirm with `claude --version`.
+  It keeps a backup of the last working version and rolls back on startup
+  crashes.
+- **Always-works option:** re-download and re-run the installer (it updates
+  in place): `curl -fsSL https://raw.githubusercontent.com/ferrumclaudepilgrim/claude-code-android/main/install.sh -o install.sh && bash install.sh`
+- **Pinned install (Android 8/9/10):** re-run `install-pinned.sh`; if
+  Grep/Glob break afterwards, re-run that repo's `scripts/fix-ripgrep.sh`.
+- **Note:** don't `npm update -g @anthropic-ai/claude-code` on Android — the
+  npm package has no Android binary (that's why the installer exists); it
+  just restores the dead stub.
+
 ## Troubleshooting
 
 | Symptom | Fix |
