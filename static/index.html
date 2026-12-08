@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mangahan &middot; Pixel Office</title>
+<title>Mangahan &middot; Animated Pixel Office</title>
 <link rel="manifest" href="/static/manifest.json">
 <meta name="theme-color" content="#2a2a40">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,15 +19,16 @@
     <div class="header-left">
       <div class="logo">M<span class="dot">&middot;</span>angahan</div>
       <span class="divider">|</span>
-      <span class="place" id="place-label">Pixel Office</span>
+      <span class="place" id="place-label">Pixel Office &middot; Animated</span>
     </div>
     <div class="header-right">
+      <button class="icon-btn" id="btn-autoplay" title="Autoplay agents">&#9654;</button>
       <span class="pill status-pill" id="orch-pill">Orchestrator: online</span>
       <span class="pill providers-pill" id="prov-pill">0 agents</span>
     </div>
   </header>
 
-  <!-- The pixel office (scrollable) -->
+  <!-- The animated pixel office -->
   <div class="office" id="office">
     <!-- Local office -->
     <section class="building local" id="local-building">
@@ -37,9 +38,11 @@
       <div class="window"></div>
       <div class="door"></div>
 
-      <!-- Your desk -->
-      <div class="desk-stage local-desk desk-clickable" data-agent="you">
-        <img class="char-sprite" src="/static/pixel-you.png" alt="You">
+      <div class="desk-stage local-desk desk-clickable" data-agent="you" data-x="120" data-y="100">
+        <div class="char-wrap" id="wrap-you">
+          <img class="char-sprite" id="sprite-you" src="/static/pixel-you.png" alt="You">
+        </div>
+        <div class="chat-bubble" id="bubble-you"></div>
         <div class="desk"></div>
         <div class="label">You</div>
         <div class="status-dot idle" id="dot-you"></div>
@@ -56,15 +59,21 @@
       </div>
 
       <div class="agent-floor" id="cloud-floor-1">
-        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-alpha" data-desk="1">
-          <img class="char-sprite" src="/static/pixel-alpha.png" alt="Agent Alpha">
+        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-alpha" data-desk="1" data-x="90" data-y="30">
+          <div class="char-wrap" id="wrap-agent-alpha">
+            <img class="char-sprite" id="sprite-agent-alpha" src="/static/pixel-alpha.png" alt="Agent Alpha">
+          </div>
+          <div class="chat-bubble" id="bubble-agent-alpha"></div>
           <div class="desk"></div>
           <div class="label">Agent Alpha</div>
           <div class="sub">Research</div>
           <div class="status-dot idle" id="dot-agent-alpha"></div>
         </div>
-        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-beta" data-desk="2">
-          <img class="char-sprite" src="/static/pixel-beta.png" alt="Agent Beta">
+        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-beta" data-desk="2" data-x="310" data-y="30">
+          <div class="char-wrap" id="wrap-agent-beta">
+            <img class="char-sprite" id="sprite-agent-beta" src="/static/pixel-beta.png" alt="Agent Beta">
+          </div>
+          <div class="chat-bubble" id="bubble-agent-beta"></div>
           <div class="desk"></div>
           <div class="label">Agent Beta</div>
           <div class="sub">Writing</div>
@@ -73,15 +82,21 @@
       </div>
 
       <div class="agent-floor" id="cloud-floor-2">
-        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-gamma" data-desk="3">
-          <img class="char-sprite" src="/static/pixel-gamma.png" alt="Agent Gamma">
+        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-gamma" data-desk="3" data-x="90" data-y="170">
+          <div class="char-wrap" id="wrap-agent-gamma">
+            <img class="char-sprite" id="sprite-agent-gamma" src="/static/pixel-gamma.png" alt="Agent Gamma">
+          </div>
+          <div class="chat-bubble" id="bubble-agent-gamma"></div>
           <div class="desk"></div>
           <div class="label">Agent Gamma</div>
           <div class="sub">Code</div>
           <div class="status-dot idle" id="dot-agent-gamma"></div>
         </div>
-        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-delta" data-desk="4">
-          <img class="char-sprite" src="/static/pixel-delta.png" alt="Agent Delta">
+        <div class="desk-stage cloud-desk desk-clickable" data-agent="agent-delta" data-desk="4" data-x="310" data-y="170">
+          <div class="char-wrap" id="wrap-agent-delta">
+            <img class="char-sprite" id="sprite-agent-delta" src="/static/pixel-delta.png" alt="Agent Delta">
+          </div>
+          <div class="chat-bubble" id="bubble-agent-delta"></div>
           <div class="desk"></div>
           <div class="label">Agent Delta</div>
           <div class="sub">Data</div>
@@ -93,9 +108,9 @@
     </section>
   </div>
 
-  <!-- Agent chat panel (slides up from bottom on tablet) -->
+  <!-- Agent chat panel -->
   <div class="chat-panel" id="chat-panel">
-    <div class="panel-handle">&#9656; Drag up / tap to close</div>
+    <div class="panel-handle">&#9656;</div>
     <div class="panel-header">
       <span class="panel-title" id="panel-agent-name">Agent</span>
       <span class="panel-sub" id="panel-agent-role"></span>

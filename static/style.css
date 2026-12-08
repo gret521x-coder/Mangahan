@@ -1,4 +1,4 @@
-/* Mangahan &mdash; Pixel Office for tablet */
+/* Mangahan &mdash; Animated Pixel Office for tablet */
 html { image-rendering: pixelated; }
 body {
   background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 55%, #2d5a27 55%, #2d5a27 100%);
@@ -26,6 +26,12 @@ button, input, textarea { font-family: inherit; font-size: inherit; -webkit-tap-
 .divider { color: #6b6b6b; }
 .place { color: #0b5ed6; font-weight: 800; font-size: 13px; }
 .header-right { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 34px; height: 34px; border: 3px solid #1a1a1a; border-radius: 6px;
+  background: #fff; font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; color: #1a1a1a;
+  display: flex; align-items: center; justify-content: center;
+}
+.icon-btn:active { background: #eef4ff; }
 .pill {
   padding: 3px 10px; border: 2px solid #1a1a1a; border-radius: 10px;
   font-size: 11px; color: #1a1a1a; background: #fff; font-weight: 700;
@@ -38,7 +44,7 @@ button, input, textarea { font-family: inherit; font-size: inherit; -webkit-tap-
   position: relative;
   width: 100vw;
   min-height: calc(100vh - 46px);
-  padding: 60px 12px 200px;
+  padding: 60px 12px 240px;
   overflow-y: auto;
 }
 .building {
@@ -128,14 +134,14 @@ button, input, textarea { font-family: inherit; font-size: inherit; -webkit-tap-
   border-radius: 5px;
 }
 
-/* Desk stage */
+/* Desk stage (relative so characters can be positioned absolutely inside) */
 .desk-stage {
   position: relative;
   width: 170px; height: 150px;
   border: 3px solid #1a1a1a;
   background: #f5deb3;
   border-radius: 5px 5px 0 0;
-  overflow: hidden;
+  overflow: visible;
   cursor: pointer;
   transition: transform .1s, border-color .1s;
   box-shadow: 5px 5px 0 #1a1a1a;
@@ -148,29 +154,143 @@ button, input, textarea { font-family: inherit; font-size: inherit; -webkit-tap-
 .desk {
   position: absolute; bottom: 0; left: 0; right: 0; height: 52px;
   background: #8b6b4b; border-bottom: 3px solid #1a1a1a;
+  z-index: 1;
+}
+
+/* Character wrapper — positions the sprite on the desk */
+.char-wrap {
+  position: absolute;
+  width: 70px; height: 70px;
+  left: 50px; bottom: 52px;
+  z-index: 3;
+  transform-origin: bottom center;
+  will-change: transform;
 }
 .char-sprite {
-  position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%);
-  width: 64px; height: 64px; image-rendering: pixelated;
+  width: 64px; height: 64px;
+  image-rendering: pixelated;
   filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.25));
-  z-index: 2;
-  pointer-events: none;
+  display: block;
 }
+
+/* ---------- Animations ---------- */
+
+/* Idle: gentle up-down bob */
+.char-wrap.idle {
+  animation: idleBob 3s ease-in-out infinite;
+}
+@keyframes idleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Walking: side-to-side with leg bob + face direction */
+.char-wrap.walk-right {
+  animation: walkRight 2.5s linear infinite;
+}
+.char-wrap.walk-left {
+  animation: walkLeft 2.5s linear infinite;
+}
+@keyframes walkRight {
+  0% { transform: translateX(0) scaleX(1) translateY(0); }
+  25% { transform: translateX(4px) scaleX(1) translateY(-2px); }
+  50% { transform: translateX(8px) scaleX(1) translateY(0); }
+  75% { transform: translateX(4px) scaleX(1) translateY(-2px); }
+  100% { transform: translateX(0) scaleX(1) translateY(0); }
+}
+@keyframes walkLeft {
+  0% { transform: translateX(0) scaleX(-1) translateY(0); }
+  25% { transform: translateX(-4px) scaleX(-1) translateY(-2px); }
+  50% { transform: translateX(-8px) scaleX(-1) translateY(0); }
+  75% { transform: translateX(-4px) scaleX(-1) translateY(-2px); }
+  100% { transform: translateX(0) scaleX(-1) translateY(0); }
+}
+
+/* Moving to a desk (one-shot) */
+.char-wrap.moving {
+  transition: left 1.2s linear, transform 0.2s;
+}
+
+/* Talking: chat bubble visible + head nod */
+.char-wrap.talking {
+  animation: talkNod 0.6s ease-in-out infinite;
+}
+@keyframes talkNod {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(-2deg); }
+}
+
+/* Drinking coffee: sprite lifts slightly, cup shows */
+.char-wrap.drinking {
+  animation: drinkSip 2.5s ease-in-out infinite;
+}
+@keyframes drinkSip {
+  0%, 80%, 100% { transform: translateY(0); }
+  90% { transform: translateY(-10px); }
+}
+
+/* Chat bubble */
+.chat-bubble {
+  position: absolute;
+  top: -34px; left: 50%; transform: translateX(-50%) scale(0);
+  width: 78px; height: 34px;
+  background: #fff; border: 3px solid #1a1a1a; border-radius: 8px 8px 8px 4px;
+  box-shadow: 3px 3px 0 #1a1a1a;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .15s, opacity .15s;
+}
+.chat-bubble.show {
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+}
+.chat-bubble::after {
+  content:""; position:absolute; bottom: -8px; left: 52px; width: 0; height: 0;
+  border-left: 8px solid transparent; border-right: 8px solid transparent;
+  border-top: 10px solid #fff;
+}
+.chat-bubble-msg {
+  font-size: 10px; font-weight: 700; color: #1a1a1a;
+  padding: 6px 8px; line-height: 1.2; text-align: center; white-space: nowrap;
+}
+
+/* Coffee cup sprite */
+.coffee-cup {
+  position: absolute;
+  top: -44px; left: 46px;
+  width: 22px; height: 22px;
+  image-rendering: pixelated;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .3s, opacity .3s;
+}
+.coffee-cup.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Label / sub */
 .label {
   position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);
   font-size: 13px; font-weight: 800; color: #1a1a1a; white-space: nowrap;
+  z-index: 2;
 }
 .sub {
   position: absolute; bottom: -34px; left: 50%; transform: translateX(-50%);
   font-size: 10px; color: #6b6b6b; white-space: nowrap;
+  z-index: 2;
 }
 .status-dot {
   position: absolute; top: 8px; right: 8px; width: 14px; height: 14px;
   border-radius: 50%; background: #999; border: 3px solid #1a1a1a; box-shadow: 0 0 0 #fff;
+  z-index: 4;
 }
 .status-dot.idle { background: #2e7d32; box-shadow: 0 0 10px #2e7d32; }
 .status-dot.working { background: #f0c040; box-shadow: 0 0 10px #f0c040; }
-.status-dot.sleeping { background: #999; }
+.status-dot.talking { background: #0b5ed6; box-shadow: 0 0 10px #0b5ed6; }
+.status-dot.drinking { background: #b3402a; box-shadow: 0 0 10px #b3402a; }
 
 /* Chat panel (slides up from bottom on mobile/tablet) */
 .chat-panel {
