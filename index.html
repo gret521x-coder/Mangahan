@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#101a2a">
+  <meta name="description" content="A tiny pixel-art AI office. Give your agents a task and watch them work.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Little Office — AI Team Simulator</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Little Office home"><span class="brand-mark">▦</span><span>LITTLE<span class="brand-soft">OFFICE</span></span></a>
+      <div class="top-meta"><span class="live-dot"></span><span id="mode-label">DEMO MODE</span><span class="meta-divider">/</span><span id="clock-label">09:41 AM</span></div>
+      <button class="icon-button" id="settings-open" aria-label="Settings" title="Settings">⚙</button>
+    </header>
+
+    <section class="scene-wrap" aria-label="Pixel art office simulator">
+      <div class="scene-head"><div><span class="eyebrow">FLOOR 04 · CREATIVE SYSTEMS</span><h1>Monday, in progress<span class="spark">✦</span></h1></div><div class="weather"><span id="weather-icon">☀</span><span id="day-label">DAY SHIFT</span></div></div>
+      <div class="canvas-frame"><canvas id="office" width="480" height="270" aria-label="Animated office with AI agents"></canvas><div class="canvas-stamp"><span class="stamp-dot"></span> LIVE SIMULATION</div><button class="canvas-zoom" id="zoom-toggle" aria-label="Toggle full screen">⛶</button></div>
+      <div class="scene-footer"><span><i class="legend-dot green"></i><b id="agent-count">5</b> agents online</span><span class="footer-sep">·</span><span id="task-count">No tasks in queue</span><span class="scene-controls"><button id="sound-toggle" class="sound-toggle" aria-label="Toggle sound"><span id="sound-icon">♫</span> SOUND <b id="sound-state">ON</b></button></span></div>
+    </section>
+
+    <section class="team-section">
+      <div class="section-title"><div><span class="eyebrow">YOUR TEAM</span><h2>On the floor <span class="team-number" id="team-number">05</span></h2></div><button class="text-button" id="meeting-button"><span>✳</span> All-hands <span class="button-arrow">↗</span></button></div>
+      <div class="agent-list" id="agent-list" aria-label="Team members"></div>
+    </section>
+
+    <section class="activity-card">
+      <div class="activity-heading"><div><span class="eyebrow">OFFICE PULSE</span><h2>What’s happening</h2></div><span class="pulse-live"><i></i> LIVE</span></div>
+      <div id="activity-feed" class="activity-feed" aria-live="polite"></div>
+    </section>
+
+    <div class="bottom-spacer"></div>
+    <form class="task-bar" id="task-form">
+      <button class="assign-avatar" id="assign-avatar" type="button" title="Choose agent">✦</button>
+      <label class="task-input-wrap"><span class="sr-only">Describe a task</span><input id="task-input" maxlength="240" placeholder="Give your team something to build…" autocomplete="off"></label>
+      <select id="agent-select" aria-label="Assign to agent"><option value="auto">Auto</option></select>
+      <button class="send-button" type="submit" aria-label="Assign task">↗</button>
+    </form>
+    <nav class="bottom-nav"><button class="nav-item active" id="nav-office"><span>▦</span> Office</button><button class="nav-item" id="nav-log"><span>▤</span> Work log <i id="log-badge" class="log-badge hidden">0</i></button><button class="nav-item" id="nav-team"><span>♧</span> Team</button></nav>
+  </main>
+
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card settings-card"><button class="modal-close" data-close="settings-modal" aria-label="Close">×</button><span class="eyebrow">PERSONALIZE YOUR FLOOR</span><h2 id="settings-title">Settings</h2><p class="modal-copy">Connect Gemini for real task plans, progress thoughts, and office banter. Your key stays in this browser’s local storage.</p>
+      <label class="field-label" for="api-key">Gemini API key</label><div class="key-input"><input id="api-key" type="password" placeholder="Paste your API key" autocomplete="off"><button id="key-visibility" type="button" aria-label="Show API key">SHOW</button></div>
+      <p class="security-note"><span>ⓘ</span> Client-side keys are not secret. Use a restricted key and avoid shared devices. Demo mode works offline.</p>
+      <div class="settings-row"><div><b>Office sound</b><small>Synthesized retro effects</small></div><button class="switch on" id="settings-sound" role="switch" aria-checked="true"><span></span></button></div>
+      <div class="settings-actions"><button class="button-secondary" data-close="settings-modal">Cancel</button><button class="button-primary" id="save-settings">Save settings <span>↗</span></button></div>
+    </div>
+  </div>
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="work-drawer" id="work-drawer" aria-label="Work log" aria-hidden="true"><div class="drawer-handle"></div><div class="drawer-header"><div><span class="eyebrow">THE PAPER TRAIL</span><h2>Work log <span id="drawer-count">(0)</span></h2></div><button id="drawer-close" class="icon-button" aria-label="Close work log">×</button></div><div class="drawer-tools"><span id="drawer-subtitle">Completed work shows up here.</span><button id="copy-all" class="copy-button">▣ Copy all</button></div><div class="output-list" id="output-list"></div></aside>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/game.js"></script>
+</body>
+</html>

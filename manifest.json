@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Little Office — AI Team Simulator",
+  "short_name": "Little Office",
+  "description": "A tiny pixel-art AI office. Give your agents a task and watch them work.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101722",
+  "theme_color": "#101a2a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

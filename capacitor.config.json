@@ -1,0 +1,12 @@
+{
+  "appId": "com.littleoffice.simulator",
+  "appName": "Little Office",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#101722"
+    }
+  }
+}
