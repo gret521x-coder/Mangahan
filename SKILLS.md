@@ -60,9 +60,8 @@ No key needed to try the tool plumbing — but of course you need a backend
 [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) is a self-hosted
 router that merges ~87 free provider tiers (Google AI Studio, Groq, Cerebras,
 NVIDIA NIM, Mistral, OpenRouter…) into **one local endpoint** with automatic
-failover. It runs **on a computer** — Docker
-(`curl -fsSL https://freellmapi.co/install.sh | bash`) or the desktop app —
-and serves:
+failover. It runs on a computer (Docker or desktop app) — **and on Android
+directly via Termux, no PC needed: see [`TERMUX.md`](TERMUX.md)**. It serves:
 
 - OpenAI-compatible: `http://localhost:3001/v1` (unified key, starts `freellmapi-`)
 - Anthropic Messages API: the bare origin `http://localhost:3001`
