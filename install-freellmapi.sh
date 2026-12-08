@@ -58,6 +58,19 @@ say "npm install (the long step; approve the 'esbuild' script if npm asks)"
 # SQLite is used instead. If esbuild ever fails:
 #   pkg install -y esbuild && export ESBUILD_BINARY_PATH="$(command -v esbuild)"
 
+# --- 5. The 'llm' shortcut (server + claude in one command) -----------------
+if [ -n "${PREFIX:-}" ] && curl -fsSL \
+  "https://raw.githubusercontent.com/gret521x-coder/Mangahan/arena/d8192baf-mangahan/llm.sh" \
+  -o "$DIR/llm.sh" 2>/dev/null; then
+  cp "$DIR/llm.sh" "$PREFIX/bin/llm" && chmod +x "$PREFIX/bin/llm" \
+    && say "Installed the 'llm' shortcut ✔"
+  echo "    From now on, one command starts everything:   llm"
+  echo "    ('llm stop' stops the server, 'llm log' tails it.)"
+else
+  say "Skipped the 'llm' shortcut (offline?)"
+  echo "    Grab llm.sh from the Mangahan repo later — it's optional."
+fi
+
 cat <<DONE
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

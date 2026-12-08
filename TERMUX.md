@@ -129,7 +129,25 @@ When it's up:
 
 **Browser:** the dashboard Playground — done.
 
-**JARVIS (this repo) in Termux:**
+### One command: `llm` (recommended)
+
+`install-freellmapi.sh` installs a shortcut that does the whole dance for you:
+starts the server if it isn't running, holds a wake lock, remembers your
+unified key on first use, and drops you into Claude Code:
+
+```bash
+llm            # server up? → launch claude (first run asks for the key once)
+llm stop       # stop the server (releases the wake lock)
+llm log        # watch the server log
+llm status     # is it up?
+```
+
+Optional Android integration: with the **Termux:Widget** add-on (same F-Droid
+store as Termux), copy the script to `~/.shortcuts/llm` and it becomes a
+home-screen app icon — tap to start everything. With **Termux:Boot**, drop a
+command into `~/.termux/boot/` to start the server at device boot.
+
+### JARVIS (this repo) in Termux:
 
 ```bash
 pkg install -y python python-pip

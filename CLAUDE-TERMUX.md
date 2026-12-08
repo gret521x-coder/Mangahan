@@ -43,6 +43,11 @@ claude --version
 
 ## Step 2 — Point Claude Code at FreeLLMAPI
 
+> **Shortcut:** if you installed FreeLLMAPI with `install-freellmapi.sh`, the
+> `llm` command does this whole step for you (starts the server, remembers the
+> key, exports these vars, launches `claude`). Just run `llm`. The manual
+> version below explains what it actually does.
+
 Claude Code speaks the Anthropic Messages API, and FreeLLMAPI serves that API
 at the bare origin `http://localhost:3001` (no `/v1` — Claude Code appends
 `/v1/messages` itself).
@@ -71,11 +76,11 @@ npx freellmapi setup-claude --url http://localhost:3001 --api-key freellmapi-you
 
 ## Step 3 — Run it
 
-Make sure FreeLLMAPI is up (`cd ~/freellmapi && npm run dev` in another Termux
-session), then:
-
 ```bash
-claude
+llm      # if you have the shortcut (recommended)
+# or manually:
+claude   # with FreeLLMAPI running in another Termux session:
+         #   cd ~/freellmapi && npm run dev
 ```
 
 First-run: pick a theme, skip/ignore any login prompt (the env vars do the
