@@ -50,7 +50,7 @@ jobs:
         if: failure()
         run: |
           if [ -f "$RUNNER_TEMP/gradle-build.log" ]; then
-            details=$(tail -c 12000 "$RUNNER_TEMP/gradle-build.log" | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')
+            details=$({ head -n 65 "$RUNNER_TEMP/gradle-build.log"; echo '--- error matches ---'; grep -E 'FAILURE:|What went wrong:|Execution failed for task|Could not|error:|Error:|Caused by:' "$RUNNER_TEMP/gradle-build.log" | tail -n 25; } | tail -c 12000 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')
             echo "::error title=Gradle failure details::$details"
           fi
       - name: Upload APK
