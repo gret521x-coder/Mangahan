@@ -58,6 +58,8 @@ MAX_TOOL_ROUNDS = 6          # safety cap: tool calls per user message
 FETCH_BYTE_CAP = 200_000     # max bytes downloaded by fetch_url
 FETCH_TEXT_CAP = 8_000       # max characters handed back to the model
 READ_TEXT_CAP = 8_000        # max characters handed back by read_file
+SKILL_BODY_CAP = 20_000      # max characters of one SKILL.md handed back
+DEFAULT_SKILLS_DIR = ".claude/skills"  # Agent Skills project location
 
 SYSTEM_PROMPT_TEMPLATE = """You are JARVIS, a concise, dryly witty personal assistant \
 running in the user's terminal. Answer directly and keep replies short unless asked \
@@ -71,6 +73,7 @@ Environment:
 - OS: {platform}
 - Workspace (the only folder you may read): {workspace}
 - Model: {model}
+{skills_block}
 """
 
 
@@ -151,6 +154,63 @@ class _HTMLTextExtractor(HTMLParser):
 
 
 # --------------------------------------------------------------------------
+# Skills — Agent Skills (SKILL.md) support, same format Claude Code uses
+# --------------------------------------------------------------------------
+
+def parse_skill_md(text: str) -> tuple[dict, str]:
+    """Split a SKILL.md into (frontmatter dict, body) — minimal YAML subset:
+    ``key: value`` lines between the first two ``---`` markers."""
+    if not text.startswith("---"):
+        return {}, text
+    parts = text.split("---", 2)
+    if len(parts) != 3:
+        return {}, text
+    meta: dict[str, str] = {}
+    for line in parts[1].splitlines():
+        if ":" in line:
+            key, _, value = line.partition(":")
+            meta[key.strip()] = value.strip().strip('"').strip("'")
+    return meta, parts[2].lstrip("\n")
+
+
+class SkillBook:
+    """Loads SKILL.md files (Agent Skills format) from one or more roots."""
+
+    def __init__(self, roots) -> None:  # noqa: ANN001 - iterable of Path
+        self.skills: dict[str, dict] = {}
+        self.skipped: list[str] = []
+        for root in roots:
+            root = Path(root)
+            if not root.is_dir():
+                continue
+            for folder in sorted(root.iterdir()):
+                skill_file = folder / "SKILL.md"
+                if not folder.is_dir() or not skill_file.is_file():
+                    continue
+                meta, body = parse_skill_md(
+                    skill_file.read_text(encoding="utf-8", errors="replace"))
+                name = meta.get("name") or ""
+                if not name or name != folder.name:
+                    # Spec: frontmatter name must match the folder name.
+                    self.skipped.append(folder.name)
+                    continue
+                self.skills[name] = {
+                    "description": meta.get("description", ""),
+                    "body": body,
+                    "path": str(skill_file),
+                }
+
+    def __bool__(self) -> bool:
+        return bool(self.skills)
+
+    def get(self, name: str) -> dict | None:
+        return self.skills.get(name)
+
+    def items(self):
+        return self.skills.items()
+
+
+# --------------------------------------------------------------------------
 # Tools — the model's "hands". Read-only and jailed to the workspace folder.
 # --------------------------------------------------------------------------
 
@@ -209,6 +269,23 @@ TOOLS_SPEC = [
     },
 ]
 
+USE_SKILL_SPEC = {
+    "type": "function",
+    "function": {
+        "name": "use_skill",
+        "description": "Load the full instructions of a skill (a named playbook, "
+                       "e.g. for reviewing code or debugging). Call this before "
+                       "doing that kind of task, then follow the instructions.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Skill name, e.g. code-review"},
+            },
+            "required": ["name"],
+        },
+    },
+}
+
 
 class Jarvis:
     """One terminal session: streaming chat + tool loop + history."""
@@ -222,6 +299,7 @@ class Jarvis:
         thinking: bool = False,
         speak: bool = False,
         colors: Colors | None = None,
+        skills: SkillBook | None = None,
     ) -> None:
         self.client = client
         self.model = model
@@ -229,6 +307,7 @@ class Jarvis:
         self.history_limit = max(4, history_limit)
         self.thinking = thinking
         self.speak = speak
+        self.skills = skills
         self.c = colors or Colors(sys.stdout.isatty() and not os.environ.get("NO_COLOR"))
         self.history: list[dict] = []
         self.system_prompt = SYSTEM_PROMPT_TEMPLATE.format(
@@ -237,7 +316,19 @@ class Jarvis:
             platform=sys.platform,
             workspace=str(self.workspace),
             model=self.model,
+            skills_block=self._skills_block(),
         )
+
+    def _skills_block(self) -> str:
+        """Catalog of available skills (name + description only, per the
+        three-level Agent Skills loading system: body loads on demand)."""
+        if not self.skills:
+            return ""
+        lines = ["Skills you may load with the use_skill tool — call it before "
+                 "doing that kind of task:"]
+        for name, skill in self.skills.items():
+            lines.append(f"- {name} — {skill['description'] or '(no description)'}")
+        return "\n" + "\n".join(lines)
 
     # ---------------------------------------------------------------- API
 
@@ -255,10 +346,13 @@ class Jarvis:
         return trimmed
 
     def _request_kwargs(self) -> dict:
+        tools = list(TOOLS_SPEC)
+        if self.skills:
+            tools.append(USE_SKILL_SPEC)
         kwargs: dict = {
             "model": self.model,
             "messages": self.messages_for_api(),
-            "tools": TOOLS_SPEC,
+            "tools": tools,
             "stream": True,
         }
         if self.thinking:
@@ -359,6 +453,16 @@ class Jarvis:
     def run_tool(self, name: str, args: dict) -> str:
         """Execute one tool; errors go back to the model as text, never crash."""
         try:
+            if name == "use_skill":
+                wanted = args.get("name") or ""
+                skill = self.skills.get(wanted) if self.skills else None
+                if not skill:
+                    available = ", ".join(self.skills.skills) if self.skills else "none"
+                    return f"error: no skill named '{wanted}'. Available: {available}"
+                body = skill["body"]
+                if len(body) > SKILL_BODY_CAP:
+                    body = body[:SKILL_BODY_CAP] + f"\n… [truncated at {SKILL_BODY_CAP} chars]"
+                return body
             if name == "get_datetime":
                 now = _dt.datetime.now().astimezone()
                 return json.dumps({"datetime": now.isoformat(timespec="seconds"),
@@ -436,6 +540,12 @@ class Jarvis:
         path.write_text("\n".join(lines), encoding="utf-8")
         return str(path)
 
+    def list_skills(self) -> str:
+        if not self.skills:
+            return "no skills found (looked in .claude/skills/ and JARVIS_SKILLS_DIR)"
+        return "\n".join(f"{n} — {s['description'] or '(no description)'}"
+                         for n, s in self.skills.items())
+
 
 def _extract_html(body: str) -> str:
     extractor = _HTMLTextExtractor()
@@ -498,6 +608,7 @@ def friendly_error(exc: Exception) -> str:
 HELP = """commands:
   /new            start a fresh session (clears memory)
   /model <id>     switch model, e.g. /model qwen3.8-flash
+  /skills         list available skills
   /save           write the transcript to sessions/
   /help           this help
   /exit           quit (Ctrl-D also works)"""
@@ -524,6 +635,11 @@ def main(argv: list[str] | None = None) -> int:
     base_url = args.base_url or os.environ.get("JARVIS_BASE_URL", DEFAULT_BASE_URL)
     model = args.model or os.environ.get("JARVIS_MODEL", DEFAULT_MODEL)
     workspace = Path(args.workspace).resolve() if args.workspace else Path.cwd()
+    skill_roots = [workspace / DEFAULT_SKILLS_DIR]
+    env_skills = os.environ.get("JARVIS_SKILLS_DIR")
+    if env_skills:
+        skill_roots.append(Path(env_skills).expanduser())
+    skills = SkillBook(skill_roots)
     history_limit = int(os.environ.get("JARVIS_HISTORY_LIMIT", DEFAULT_HISTORY_LIMIT))
     local = "localhost" in base_url or "127.0.0.1" in base_url
 
@@ -545,9 +661,11 @@ def main(argv: list[str] | None = None) -> int:
     client = build_client(api_key, base_url)
     jarvis = Jarvis(client=client, model=model, workspace=workspace,
                     history_limit=history_limit, thinking=args.thinking,
-                    speak=args.speak, colors=colors)
+                    speak=args.speak, colors=colors, skills=skills)
 
     banner = f"JARVIS online · model={model} · {base_url}"
+    if skills:
+        banner += f" · skills: {', '.join(skills.skills)}"
     if args.question:
         try:
             jarvis.chat_turn(args.question)
@@ -570,6 +688,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if user == "/help":
             print(HELP)
+            continue
+        if user == "/skills":
+            print(f"{colors.dim}{jarvis.list_skills()}{colors.reset}")
             continue
         if user == "/new":
             jarvis.new_session()

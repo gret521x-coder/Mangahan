@@ -203,5 +203,70 @@ class HistoryAndConfigTest(unittest.TestCase):
             self.assertIn("world", text)
 
 
+class SkillsTest(unittest.TestCase):
+    """SkillBook loading + the use_skill tool."""
+
+    def _make_skills(self, ws: Path) -> None:
+        good = ws / ".claude" / "skills" / "code-review"
+        good.mkdir(parents=True)
+        (good / "SKILL.md").write_text(
+            "---\nname: code-review\ndescription: Reviews code changes.\n---\n"
+            "\n# Code Review\n\nBe rigorous.\n")
+        bad = ws / ".claude" / "skills" / "mismatch"
+        bad.mkdir()
+        (bad / "SKILL.md").write_text(
+            "---\nname: other-name\ndescription: folder/name disagree\n---\nbody\n")
+
+    def _book(self, ws: Path) -> jarvis.SkillBook:
+        return jarvis.SkillBook([ws / ".claude" / "skills"])
+
+    def test_skillbook_loads_matching_folder_only(self):
+        with tempfile.TemporaryDirectory() as t:
+            ws = Path(t)
+            self._make_skills(ws)
+            book = self._book(ws)
+            self.assertIn("code-review", book.skills)
+            self.assertNotIn("mismatch", book.skills)
+            self.assertIn("Reviews code changes",
+                          book.skills["code-review"]["description"])
+            self.assertIn("Be rigorous", book.skills["code-review"]["body"])
+
+    def test_parse_skill_md_without_frontmatter(self):
+        meta, body = jarvis.parse_skill_md("Just body text")
+        self.assertEqual(meta, {})
+        self.assertEqual(body, "Just body text")
+
+    def test_use_skill_tool_returns_body(self):
+        with tempfile.TemporaryDirectory() as t:
+            ws = Path(t)
+            self._make_skills(ws)
+            j = make_jarvis(FakeClient([]), workspace=ws, skills=self._book(ws))
+            self.assertIn("# Code Review", j.run_tool("use_skill", {"name": "code-review"}))
+            self.assertIn("error", j.run_tool("use_skill", {"name": "nope"}))
+
+    def test_use_skill_errors_without_skills_loaded(self):
+        j = make_jarvis(FakeClient([]))
+        self.assertIn("error", j.run_tool("use_skill", {"name": "code-review"}))
+
+    def test_system_prompt_lists_skills_only_when_present(self):
+        with tempfile.TemporaryDirectory() as t:
+            ws = Path(t)
+            self._make_skills(ws)
+            j = make_jarvis(FakeClient([]), skills=self._book(ws))
+            self.assertIn("code-review", j.system_prompt)
+            self.assertIn("use_skill", j.system_prompt)
+        self.assertNotIn("use_skill", make_jarvis(FakeClient([])).system_prompt)
+
+    def test_use_skill_tool_offered_only_when_skills_exist(self):
+        with tempfile.TemporaryDirectory() as t:
+            ws = Path(t)
+            self._make_skills(ws)
+            j = make_jarvis(FakeClient([]), skills=self._book(ws))
+            names = [t["function"]["name"] for t in j._request_kwargs()["tools"]]
+            self.assertIn("use_skill", names)
+        names = [t["function"]["name"] for t in make_jarvis(FakeClient([]))._request_kwargs()["tools"]]
+        self.assertNotIn("use_skill", names)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

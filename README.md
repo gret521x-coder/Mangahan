@@ -95,6 +95,16 @@ jarvis ▸ <streams the answer, calling get_datetime first>
 No shell access by design — see the security notes in [`JARVIS.md`](JARVIS.md)
 before ever adding a `run_command` tool.
 
+## Skills (better coding, out of the box)
+
+This repo ships four Agent Skills in `.claude/skills/` — `code-review`,
+`debug-methodically`, `clean-refactor`, `write-tests` — in the official
+SKILL.md format. **Claude Code** auto-loads them in this repo (or copy them to
+`~/.claude/skills/` for every project); **JARVIS** loads them too — ask
+"review my diff" and the model calls `use_skill(code-review)`, or run `/skills`
+to list them. Full guide, including the FreeLLMAPI-on-a-tablet setup:
+[`SKILLS.md`](SKILLS.md).
+
 ## Tests
 
 Offline unit tests (fake client, no key, no network):
