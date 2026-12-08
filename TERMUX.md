@@ -18,13 +18,32 @@ dashboard + API at `localhost:3001/v1`, no PC needed.
 
 ### What about Docker? (do I need it?)
 
-**No.** Docker is a PC program that runs apps inside pre-packed "containers" —
-a sealed box containing the app plus everything it needs, so a PC install is
-one command instead of installing parts. Docker **does not run on Android**
-(Android hides the kernel features it needs from normal apps), and you don't
-miss anything: the Termux route below runs FreeLLMAPI directly on Node.js —
-officially supported, same dashboard, same API. Docker only becomes relevant
-if you later install FreeLLMAPI on a Windows/Mac/Linux computer instead
+**No — but let's be precise.** Docker is a PC program that runs apps inside
+pre-packed "containers". Native Docker needs kernel features Android hides
+from normal apps, which is why there's no Play Store Docker.
+
+**Correction (thanks to a sharp-eyed find):** projects like
+[Pockr](https://github.com/AI2TH/Pockr) get around this — a single APK that
+boots a QEMU-emulated Alpine Linux VM and runs a real Docker daemon inside,
+no root needed. It genuinely works (their tests pulled and ran `nginx` and
+`busybox` on real hardware), FreeLLMAPI even publishes ARM64 images, and a
+foreground service keeps the VM alive.
+
+**For FreeLLMAPI on this tablet, we still recommend the direct Termux route:**
+
+| | Termux (direct) | Pockr (Docker-in-VM) |
+| --- | --- | --- |
+| Speed | native CPU | full CPU **emulation** (several× slower) |
+| Storage | native fs | Docker `vfs` driver ("less efficient" per Pockr's own docs) |
+| Networking | direct | SLIRP user-mode network, `--network host` only |
+| Maturity | officially documented by FreeLLMAPI | v1.0.0, no stop/logs UI yet, recent restart-loop bugs |
+| Setup | ~15 min | 163 MB APK + ~5 min first boot |
+
+Pockr is a great project and worth watching — ideal if you want to run *other*
+containers on-device. But running an LLM router inside an emulated VM, on a
+tablet, when the same software runs natively one layer up, buys you nothing
+but overhead. Docker only becomes relevant if you later install FreeLLMAPI on
+a Windows/Mac/Linux computer instead
 (`curl -fsSL https://freellmapi.co/install.sh | bash` uses Docker for you).
 
 ## 1. Prepare Termux (~5 min)
