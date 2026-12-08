@@ -132,6 +132,56 @@ mkdir -p ~/.claude/skills && cp -r .claude/skills/* ~/.claude/skills/
   npm package has no Android binary (that's why the installer exists); it
   just restores the dead stub.
 
+## Claude in a browser (three ways)
+
+### Option A — the built-in Playground (zero install)
+
+FreeLLMAPI's dashboard **is already a browser chat UI**: open
+`http://localhost:5173` → Playground tab → pick any model from your pool.
+Good for chatting; no file editing, no Claude Code features.
+
+### Option B — Claude Code UI / CloudCLI (browser UI for the real claude CLI)
+
+[siteboon/claudecodeui](https://github.com/siteboon/claudecodeui) is a
+mobile-first web UI that drives your actual `claude` CLI (via the Agent SDK):
+project file tree with editing, git commit/push in the UI, session history
+auto-discovered from `~/.claude/`, touch-friendly, installable as a PWA from
+the browser menu ("Add to home screen"). Because it spawns your `claude`, it
+uses the **same env vars** — so it talks to FreeLLMAPI automatically.
+
+⚠️ **Port collision:** FreeLLMAPI already owns `3001` (API) and `5173`
+(dashboard), and this UI's defaults are exactly those. Fix it in `.env`:
+
+```bash
+pkg install -y git   # if not already
+git clone https://github.com/siteboon/claudecodeui.git ~/claude-code-ui
+cd ~/claude-code-ui
+npm install --no-audit --no-fund    # may need: pkg install -y build-essential python
+cp .env.example .env
+sed -i 's/PORT=3001/PORT=3008/; s/3001/3008/; s/5173/5178/' .env
+npm run dev
+```
+
+Open `http://localhost:5178` (backend on `3008`) → set the username/password
+it asks for → your projects and sessions appear → chat. Two things to know:
+all file-writing tools are **disabled by default** (enable selectively in the
+gear icon → Tools Settings), and keep it LAN-only like everything else here.
+
+Quick-try alternative without cloning: `npx @cloudcli-ai/cloudcli` — but on
+this device the default port collides with FreeLLMAPI, so prefer the clone
+route above.
+
+### Option C — claude.ai itself (official, unrelated to FreeLLMAPI)
+
+Open `claude.ai` in any browser: the real Claude chat, Anthropic account
+required (paid plans for sensible usage). This is where **skills can be
+uploaded** for Cowork/cloud sessions — but it never touches your FreeLLMAPI
+pool and has no access to your tablet's files.
+
+**Which one?** Chatting with free models → **A**. Doing coding work with
+files and git from the couch → **B**. Needing the actual Anthropic Claude
+(with your subscription) → **C**.
+
 ## Troubleshooting
 
 | Symptom | Fix |
