@@ -208,6 +208,81 @@ that serves one (your own Anthropic API key) and pin the family to it on
 **Keys → Anthropic**. Until then, enjoy the free pool — but don't believe the
 name on the box.
 
+## Installing skills — every route
+
+Skills are just folders with a `SKILL.md`; where you put them decides who
+gets them. From this repo you already have six.
+
+**1. Personal (all projects on the tablet):**
+```bash
+git clone https://github.com/gret521x-coder/Mangahan.git
+mkdir -p ~/.claude/skills
+cp -r Mangahan/.claude/skills/* ~/.claude/skills/
+```
+
+**2. Project (only inside one repo, shared via git):** copy the skill folders
+into `<repo>/.claude/skills/` and commit them — everyone who clones the repo
+gets them automatically.
+
+**3. Official packs via plugin marketplace (inside Claude Code):**
+```
+/plugin marketplace add anthropics/skills
+/plugin install example-skills@anthropic-agent-skills
+/plugin install document-skills@anthropic-agent-skills
+```
+Plugin skills are namespaced: `/example-skills:skill-name`.
+
+**4. claude.ai (browser/Cowork):** zip a skill folder and upload it at
+**claude.ai → Settings → Skills** (paid plans; manage at
+claude.ai/customize/skills). Same SKILL.md format, so the files here upload
+as-is. This is separate from Termux entirely.
+
+**5. Verify what's loaded:** in Claude Code type `/` to browse commands, run
+`/skills` to list installed skills, or just ask *"what skills are available?"*.
+A skill whose description doesn't trigger? Rephrase your request using the
+words from its description, or invoke it directly by name.
+
+## Jupyter notebook on the tablet
+
+Claude Code edits `.ipynb` files fine — pair it with a real notebook server
+and you have a pocket data-science bench. All local Python; FreeLLMAPI only
+powers the chat, the kernel runs on-device.
+
+**Simple path (try this first, ~10 min):**
+```bash
+pkg install -y python python-pip python-pandas   # prebuilt pandas from Termux repos
+pip install notebook                              # classic Jupyter Notebook
+jupyter notebook
+```
+Copy the `http://127.0.0.1:8888/?token=…` URL it prints into Chrome. On a
+tablet screen the classic **Notebook** interface beats JupyterLab (Lab's file
+browser squeezes the notebook into a strip). Prefer Lab? `pip install
+jupyterlab`, then `jupyter lab` — but expect the heavier build (see below).
+
+**If pip fails compiling `pyzmq`** (common — ipykernel needs it):
+```bash
+pkg install -y build-essential libzmq rust
+LDFLAGS="-lpython3.12" pip install --no-cache-dir pyzmq
+pip install notebook
+```
+
+**Rules of the road (learned the hard way, per the 2026 roundups):**
+- Never `pip install --upgrade pip` — Termux's patched pip forbids it.
+- No usable GPU — heavy PyTorch/TensorFlow belongs on Colab/Kaggle in the
+  browser, not on-device.
+- Android 12+ phantom-process limits can kill background servers: wake lock +
+  battery optimization off (same as for FreeLLMAPI).
+- Want it as an app icon? JupyterLite installs as a PWA from the browser, or
+  serve `jupyter notebook` and "Add to home screen".
+
+**No-terminal alternatives:** **Pydroid 3** (Play Store, bundles Jupyter) is
+the zero-setup option; **Colab/Kaggle** when you need GPUs.
+
+**Workflow with Claude Code:** keep notebooks in a project folder, run
+`jupyter notebook` in one Termux session, `llm` in another, and ask Claude to
+"add a cell that plots the CSV in this folder" — it edits the .ipynb, you
+rerun the kernel.
+
 ## Troubleshooting
 
 | Symptom | Fix |
