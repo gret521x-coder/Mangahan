@@ -14,12 +14,25 @@ subfolders.
 
 ## What ships in this repo
 
+**Builders** — teach Claude to *make* things:
+
+| Skill | Trigger it when | It enforces |
+| --- | --- | --- |
+| `build-app` | "make/build an app, tool, or website" | platform picked for the device (web-first on tablets), walking skeleton before features, run-after-every-slice, definition of done |
+| `build-game` | "make/build a game or prototype" | core-loop sentence first, playable-early, delta-time game loop, feel/juice checklist, playtest loop, assets last |
+
+**Quality control** — keep Claude honest *while* it builds:
+
 | Skill | Trigger it when | It enforces |
 | --- | --- | --- |
 | `code-review` | "review this diff / PR / patch" | verdict first, severity-ordered findings with `file:line`, top-3 tests to add |
 | `debug-methodically` | a bug, crash, or failing test | reproduce → isolate → one hypothesis → verify → fix root cause → regression test |
 | `clean-refactor` | "clean this up" (no behavior change) | baseline tests, one small step + test each, prefer deleting, stop when it reads like prose |
 | `write-tests` | "add tests / improve coverage" | boundaries & error paths first, one behavior per test, deterministic, fakes only at boundaries |
+
+Making an app or game on your tablet? Say "make me a game" → `build-game`
+kicks in → then "review what you just wrote" → `code-review`. The two halves
+chain naturally.
 
 They live in `.claude/skills/<name>/SKILL.md` — commit them, and everyone who
 clones this repo inherits them.

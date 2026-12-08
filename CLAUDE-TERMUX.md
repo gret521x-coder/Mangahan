@@ -98,9 +98,11 @@ mkdir -p ~/.claude/skills
 cp -r Mangahan/.claude/skills/* ~/.claude/skills/
 ```
 
-Now in any Claude Code session: `/code-review`, `/debug-methodically`,
-`/clean-refactor`, `/write-tests` — or just describe the task and Claude Code
-auto-triggers them from the descriptions.
+Now in any Claude Code session: `/build-app`, `/build-game` (make things),
+`/code-review`, `/debug-methodically`, `/clean-refactor`, `/write-tests`
+(keep things honest) — or just describe the task and Claude Code
+auto-triggers them from the descriptions. Already cloned before? `cd
+Mangahan && git pull` to get the new skills, then re-copy.
 
 ## Troubleshooting
 
