@@ -139,7 +139,9 @@ JARVIS_API_KEY=freellmapi-your-unified-key \
 JARVIS_MODEL=auto python jarvis.py
 ```
 
-**Claude Code in Termux** (their documented setup):
+**Claude Code in Termux** — full walkthrough in [CLAUDE-TERMUX.md](CLAUDE-TERMUX.md)
+(install via the maintained `claude-code-android` installer, then wire it here).
+Short version once installed:
 
 ```bash
 export ANTHROPIC_BASE_URL=http://localhost:3001
