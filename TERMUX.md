@@ -60,6 +60,29 @@ can't start.
 
 ## 2. Get FreeLLMAPI (~15 min, most of it npm downloading)
 
+### Fast path: one paste (recommended)
+
+This repo is public, so you can fetch a ready-made installer and run it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gret521x-coder/Mangahan/arena/d8192baf-mangahan/install-freellmapi.sh -o install-freellmapi.sh
+bash install-freellmapi.sh
+```
+
+It does everything in §1–§4 below: checks/installs Node, holds a wake lock,
+clones FreeLLMAPI, generates `ENCRYPTION_KEY`, runs `npm install`, and prints
+the exact command to start the server. Re-running it is safe — it picks up
+where it left off. When it finishes:
+
+```bash
+cd ~/freellmapi && npm run dev
+```
+
+(Once this branch merges to `main`, `…/arena/d8192baf-mangahan/…` in the URL
+becomes `…/main/…`.)
+
+### Manual path (same result, step by step)
+
 ```bash
 git clone https://github.com/tashfeenahmed/freellmapi.git
 cd freellmapi
