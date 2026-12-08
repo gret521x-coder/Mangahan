@@ -41,8 +41,18 @@ jobs:
         run: npx cap sync android
       - name: Build debug APK
         run: |
+          set +e
           cd android
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+          result=${PIPESTATUS[0]}
+          exit "$result"
+      - name: Surface Gradle failure details
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/gradle-build.log" ]; then
+            details=$(tail -c 12000 "$RUNNER_TEMP/gradle-build.log" | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=Gradle failure details::$details"
+          fi
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
