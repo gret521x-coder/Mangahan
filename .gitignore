@@ -1,0 +1,17 @@
+# secrets — never commit
+.env
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# jarvis transcripts
+sessions/
+
+# editor/OS noise
+.DS_Store
+*.swp
+.idea/
+.vscode/

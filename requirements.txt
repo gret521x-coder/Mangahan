@@ -1,0 +1,4 @@
+openai>=1.0.0
+
+# Optional: spoken replies (python jarvis.py --speak)
+# pyttsx3>=2.90
