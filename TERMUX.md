@@ -16,6 +16,17 @@ dashboard + API at `localhost:3001/v1`, no PC needed.
   Never mix Termux packages from different stores.
 - Wi-Fi or data on (providers are reached over the internet).
 
+### What about Docker? (do I need it?)
+
+**No.** Docker is a PC program that runs apps inside pre-packed "containers" —
+a sealed box containing the app plus everything it needs, so a PC install is
+one command instead of installing parts. Docker **does not run on Android**
+(Android hides the kernel features it needs from normal apps), and you don't
+miss anything: the Termux route below runs FreeLLMAPI directly on Node.js —
+officially supported, same dashboard, same API. Docker only becomes relevant
+if you later install FreeLLMAPI on a Windows/Mac/Linux computer instead
+(`curl -fsSL https://freellmapi.co/install.sh | bash` uses Docker for you).
+
 ## 1. Prepare Termux (~5 min)
 
 ```bash
